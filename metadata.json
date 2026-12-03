@@ -1,0 +1,6 @@
+{
+  "name": "Modified Bikes Simulator",
+  "description": "Retro 2D side-view Indian motorcycle modification and riding simulator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

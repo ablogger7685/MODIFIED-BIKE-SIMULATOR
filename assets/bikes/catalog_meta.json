@@ -1,0 +1,13 @@
+{
+  "assetPack": "Modified Bikes Simulator - Indian Classics",
+  "pixelGridScale": 2,
+  "bikes": [
+    { "id": "bullet_350", "badge": "MADRAS THUMPER", "origin": "Chennai" },
+    { "id": "yamaha_rx100", "badge": "2T POCKET ROCKET", "origin": "Surajpur" },
+    { "id": "splendor_plus", "badge": "STREET KING", "origin": "Dharuhera" },
+    { "id": "pulsar_220f", "badge": "WOLF-EYE TOURER", "origin": "Chakan" },
+    { "id": "ktm_duke", "badge": "ORANGE HOOLIGAN", "origin": "Chakan" },
+    { "id": "apache_rtr_200", "badge": "RACING DNA", "origin": "Hosur" },
+    { "id": "rajdoot_350", "badge": "RD TWIN LEGEND", "origin": "Faridabad" }
+  ]
+}

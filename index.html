@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#111317" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="screen-orientation" content="landscape" />
+    <title>Modified Bikes Simulator — Retro Indian Motorcycle Garage &amp; Ride</title>
+    <meta name="description" content="Retro 2D side-view Indian motorcycle simulator with custom garage modifications, iconic bikes, day-to-night roads, and realistic wheelie physics." />
+    <meta property="og:title" content="Modified Bikes Simulator" />
+    <meta property="og:description" content="Customize iconic Indian motorcycles and ride across highways, cities, and village roads in retro 2D pixel style." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- Main Full-Viewport Canvas (Menu Workshop Ambient / Garage Preview / Riding World) -->
+      <canvas id="game-canvas" aria-label="Modified Bikes Simulator Canvas"></canvas>
+
+      <!-- Optional Retro CRT Scanline Overlay -->
+      <div id="crt-overlay" class="crt-overlay hidden" aria-hidden="true"></div>
+
+      <!-- Portrait Orientation Guard for Mobile Devices -->
+      <div id="orientation-guard" class="orientation-guard hidden" role="dialog" aria-modal="true">
+        <div class="orientation-card">
+          <svg class="orientation-icon" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="4" y="6" width="56" height="28" rx="4" />
+            <circle cx="53" cy="20" r="2" fill="currentColor" />
+            <path d="M22 20h14m0 0-4-4m4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h2>Landscape Mode Recommended</h2>
+          <p>Rotate your device horizontally for the best Indian highway riding and garage controls.</p>
+          <button id="btn-dismiss-orientation" class="btn-retro btn-amber" type="button">Continue Anyway</button>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: RETRO GARAGE MAIN MENU -->
+      <section id="screen-menu" class="screen screen-menu" aria-label="Main Menu">
+        <div class="menu-backdrop-img" aria-hidden="true">
+          <img
+            src="./src/assets/images/retro_indian_garage_bg_1796270756316.jpg"
+            alt="Vintage Indian motorcycle garage workshop"
+            referrerpolicy="no-referrer"
+            onerror="this.parentElement.classList.add('fallback-bg'); this.style.display='none';"
+          />
+          <div class="menu-scrim"></div>
+        </div>
+
+        <div class="menu-layout">
+          <div class="menu-left-column">
+            <header class="title-lockup">
+              <div class="workshop-sign-bar">
+                <span>Ustad Classic Works · Est. 1984</span>
+              </div>
+              <h1 class="game-title" aria-label="Modified Bikes Simulator">
+                <svg class="title-emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <circle cx="24" cy="24" r="21" stroke="#F59E0B" stroke-width="2.5" />
+                  <circle cx="24" cy="24" r="15" stroke="#F59E0B" stroke-width="1" stroke-dasharray="3 3" />
+                  <path d="M12 28h24M16 28l4-8h8l4 8M20 20l-2-4h12l-2 4" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="15" cy="29" r="4" stroke="#F59E0B" stroke-width="2" />
+                  <circle cx="33" cy="29" r="4" stroke="#F59E0B" stroke-width="2" />
+                </svg>
+                <span>MODIFIED BIKES<br /><span class="title-accent">SIMULATOR</span></span>
+              </h1>
+              <p class="menu-tagline">Custom Indian Classics · Retro Workshop · Open Roads</p>
+            </header>
+
+            <nav class="menu-buttons" aria-label="Primary Game Menu">
+              <button id="btn-menu-play" class="btn-retro btn-primary-play" type="button">
+                <span class="btn-key">01</span>
+                <span class="btn-label">PLAY</span>
+              </button>
+              <button id="btn-menu-garage" class="btn-retro" type="button">
+                <span class="btn-key">02</span>
+                <span class="btn-label">GARAGE</span>
+              </button>
+              <button id="btn-menu-collection" class="btn-retro" type="button">
+                <span class="btn-key">03</span>
+                <span class="btn-label">BIKE COLLECTION</span>
+              </button>
+              <button id="btn-menu-settings" class="btn-retro" type="button">
+                <span class="btn-key">04</span>
+                <span class="btn-label">SETTINGS</span>
+              </button>
+              <button id="btn-menu-exit" class="btn-retro btn-danger-subtle" type="button">
+                <span class="btn-key">05</span>
+                <span class="btn-label">EXIT</span>
+              </button>
+            </nav>
+
+            <div class="menu-control-hint">
+              W/Up Gas · S/Down Brake · Space Wheelie · E/Q Gear Up/Down
+            </div>
+          </div>
+
+          <div class="menu-right-showcase">
+            <div class="menu-wallet-strip">
+              <span class="stat-plain">Wallet: <strong id="menu-cash" class="tabular-nums">₹18,000</strong></span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span class="stat-plain">Active Ride: <strong id="menu-active-bike">Royal Enfield Bullet 350</strong></span>
+            </div>
+            <div class="menu-bike-stage" id="menu-bike-stage">
+              <canvas id="menu-preview-canvas" width="520" height="290" aria-label="Current modified bike preview"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL: ROAD & TIME OF DAY LAUNCHER (Before PLAY) -->
+      <section id="screen-road-select" class="screen screen-overlay hidden" aria-label="Select Road and Time">
+        <div class="panel-modal road-select-modal">
+          <div class="panel-header">
+            <div>
+              <h2>Choose Route &amp; Time of Day</h2>
+              <p class="panel-subtitle">Pick your Indian road and lighting conditions before rolling out.</p>
+            </div>
+            <button id="btn-road-back" class="btn-icon-close" type="button" aria-label="Back to Menu">Back</button>
+          </div>
+
+          <div class="road-grid" id="road-cards-container"></div>
+
+          <div class="time-selector-row">
+            <span class="field-label">Atmosphere &amp; Lighting</span>
+            <div class="segmented-group" id="time-mode-group" role="group" aria-label="Time of Day">
+              <button type="button" class="seg-btn" data-time="day">Day</button>
+              <button type="button" class="seg-btn" data-time="evening">Evening</button>
+              <button type="button" class="seg-btn" data-time="night">Night</button>
+              <button type="button" class="seg-btn" data-time="auto">Auto Cycle</button>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <div class="active-bike-summary" id="road-active-bike-summary"></div>
+            <button id="btn-start-ride" class="btn-retro btn-amber" type="button">Start Ride</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BIKE MODIFICATION GARAGE -->
+      <section id="screen-garage" class="screen screen-garage hidden" aria-label="Modification Garage">
+        <header class="topbar-strip">
+          <div class="topbar-left">
+            <button id="btn-garage-back" class="btn-small" type="button">Menu</button>
+            <h2 class="topbar-title">Modification Garage</h2>
+          </div>
+          <div class="topbar-center">
+            <span id="garage-bike-name" class="bike-title-text">Royal Enfield Bullet 350</span>
+          </div>
+          <div class="topbar-right">
+            <span class="cash-readout tabular-nums" id="garage-cash">₹18,000</span>
+            <button id="btn-garage-ride" class="btn-small btn-amber-solid" type="button">Ride Now</button>
+          </div>
+        </header>
+
+        <div class="garage-workspace">
+          <div class="garage-stage-col">
+            <div class="garage-canvas-frame">
+              <canvas id="garage-canvas" width="700" height="360" aria-label="Garage Bike Preview"></canvas>
+              <div class="garage-stage-actions">
+                <button id="btn-garage-rev" class="btn-small" type="button">Rev Engine &amp; Test Flame</button>
+                <button id="btn-garage-light" class="btn-small" type="button">Toggle Headlight</button>
+              </div>
+            </div>
+            <div class="garage-stats-bar" id="garage-stats-bar"></div>
+          </div>
+
+          <aside class="garage-mods-col" aria-label="Modification Categories and Parts">
+            <div class="mod-category-tabs" id="mod-category-tabs" role="tablist"></div>
+            <div class="mod-parts-list" id="mod-parts-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: BIKE COLLECTION -->
+      <section id="screen-collection" class="screen screen-collection hidden" aria-label="Bike Collection">
+        <header class="topbar-strip">
+          <div class="topbar-left">
+            <button id="btn-collection-back" class="btn-small" type="button">Menu</button>
+            <h2 class="topbar-title">Bike Collection</h2>
+          </div>
+          <div class="topbar-right">
+            <span class="cash-readout tabular-nums" id="collection-cash">₹18,000</span>
+          </div>
+        </header>
+
+        <div class="collection-layout">
+          <div class="collection-list" id="collection-list"></div>
+          <div class="collection-detail" id="collection-detail">
+            <canvas id="collection-preview-canvas" width="560" height="280" aria-label="Selected Bike Preview"></canvas>
+            <div id="collection-info"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: SETTINGS -->
+      <section id="screen-settings" class="screen screen-overlay hidden" aria-label="Settings">
+        <div class="panel-modal settings-modal">
+          <div class="panel-header">
+            <div>
+              <h2>Workshop Settings</h2>
+              <p class="panel-subtitle">Audio, display, touch controls, and saved workshop progress.</p>
+            </div>
+            <button id="btn-settings-back" class="btn-icon-close" type="button">Back</button>
+          </div>
+
+          <div class="settings-body">
+            <div class="setting-row">
+              <div>
+                <strong>Sound Effects &amp; Engine Audio</strong>
+                <p>Synthesized thump, 2-stroke rev, gear clunk, and backfire pops.</p>
+              </div>
+              <button id="toggle-sound" class="seg-btn" type="button">ON</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Master Volume</strong>
+                <p>Adjust engine and exhaust volume level.</p>
+              </div>
+              <input id="range-volume" type="range" min="0" max="100" value="80" aria-label="Master Volume" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Touchscreen Controls</strong>
+                <p>Show on-screen pedals &amp; gear shifters during rides.</p>
+              </div>
+              <div class="segmented-group" id="touch-mode-group">
+                <button type="button" class="seg-btn" data-touch="auto">Auto</button>
+                <button type="button" class="seg-btn" data-touch="on">Always On</button>
+                <button type="button" class="seg-btn" data-touch="off">Off</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Retro Scanlines</strong>
+                <p>Subtle vintage CRT workshop monitor texture.</p>
+              </div>
+              <button id="toggle-crt" class="seg-btn" type="button">OFF</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Fullscreen Mode</strong>
+                <p>Best for Android landscape play.</p>
+              </div>
+              <button id="btn-fullscreen" class="btn-small" type="button">Toggle Fullscreen</button>
+            </div>
+
+            <div class="setting-row setting-danger">
+              <div>
+                <strong>Reset Workshop Save</strong>
+                <p>Clears unlocked bikes, mods, and wallet back to starter state.</p>
+              </div>
+              <button id="btn-reset-save" class="btn-small btn-danger" type="button">Reset Data</button>
+            </div>
+
+            <div id="reset-confirm-box" class="reset-confirm-box hidden">
+              <span>Erase all bikes, upgrades, and cash?</span>
+              <div class="reset-confirm-actions">
+                <button id="btn-reset-cancel" class="btn-small" type="button">Cancel</button>
+                <button id="btn-reset-confirm" class="btn-small btn-danger" type="button">Confirm Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: EXIT / WORKSHOP CLOSED -->
+      <section id="screen-exit" class="screen screen-overlay hidden" aria-label="Workshop Closed">
+        <div class="panel-modal exit-modal">
+          <h2>Workshop Shut Down</h2>
+          <p class="panel-subtitle">Your bikes, custom paint, and modifications are safely saved in local storage.</p>
+          <div class="exit-stats" id="exit-stats"></div>
+          <div class="exit-actions">
+            <button id="btn-reopen-workshop" class="btn-retro btn-amber" type="button">Re-open Workshop</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: ACTIVE RIDING HUD (Canvas stays beneath, >=85% unobstructed) -->
+      <section id="screen-ride-hud" class="ride-hud hidden" aria-label="Riding HUD">
+        <div class="hud-top-bar">
+          <div class="hud-cluster hud-gauges">
+            <div class="hud-speed-box">
+              <span id="hud-speed" class="hud-big-num tabular-nums">0</span>
+              <span class="hud-unit">KM/H</span>
+            </div>
+            <div class="hud-gear-box">
+              <span class="hud-gear-label">GEAR</span>
+              <span id="hud-gear" class="hud-gear-num tabular-nums">N</span>
+            </div>
+            <div class="hud-rpm-wrap">
+              <div class="hud-rpm-track">
+                <div id="hud-rpm-fill" class="hud-rpm-fill"></div>
+              </div>
+              <div class="hud-rpm-meta">
+                <span id="hud-rpm-text" class="tabular-nums">1100 RPM</span>
+                <span id="hud-headlight-badge" class="hud-headlight-state">LIGHTS OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-trip">
+            <div class="hud-trip-item">
+              <span class="hud-label">DIST</span>
+              <span id="hud-distance" class="hud-val tabular-nums">0.00 km</span>
+            </div>
+            <div class="hud-trip-item">
+              <span class="hud-label">EARNED</span>
+              <span id="hud-earned" class="hud-val hud-val-amber tabular-nums">+₹0</span>
+            </div>
+            <div class="hud-trip-item">
+              <span class="hud-label">TIME</span>
+              <span id="hud-time" class="hud-val">DAY</span>
+            </div>
+            <div class="hud-actions">
+              <button id="btn-hud-mute" class="hud-icon-btn" type="button" aria-label="Toggle Sound">SFX</button>
+              <button id="btn-hud-pause" class="hud-icon-btn" type="button" aria-label="Pause Ride">PAUSE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wheelie Live Banner (appears only during active wheelie) -->
+        <div id="hud-wheelie-alert" class="hud-wheelie-alert hidden">
+          <span>WHEELIE</span>
+          <strong id="hud-wheelie-angle" class="tabular-nums">0°</strong>
+          <span id="hud-wheelie-bonus" class="tabular-nums">+₹0</span>
+        </div>
+
+        <!-- Pause Modal -->
+        <div id="ride-pause-modal" class="panel-modal pause-modal hidden" role="dialog" aria-modal="true">
+          <h2>Ride Paused</h2>
+          <p class="panel-subtitle" id="pause-summary-line"></p>
+          <div class="pause-buttons">
+            <button id="btn-pause-resume" class="btn-retro btn-amber" type="button">Resume Ride</button>
+            <button id="btn-pause-garage" class="btn-retro" type="button">Return to Garage</button>
+            <button id="btn-pause-menu" class="btn-retro" type="button">Main Menu</button>
+          </div>
+        </div>
+
+        <!-- Mobile & Touch Controls (Left: Gear Down/Up + Brake; Right: Wheelie + Gas) -->
+        <div id="touch-controls-layer" class="touch-controls-layer">
+          <div class="touch-left-cluster">
+            <div class="touch-gear-pair">
+              <button id="touch-gear-down" class="touch-btn touch-gear" type="button" data-control="gearDown" aria-label="Gear Down">GEAR -</button>
+              <button id="touch-gear-up" class="touch-btn touch-gear" type="button" data-control="gearUp" aria-label="Gear Up">GEAR +</button>
+            </div>
+            <button id="touch-brake" class="touch-btn touch-pedal touch-brake" type="button" data-control="brake" aria-label="Brake">BRAKE</button>
+          </div>
+
+          <div class="touch-right-cluster">
+            <button id="touch-wheelie" class="touch-btn touch-wheelie" type="button" data-control="wheelie" aria-label="Wheelie">WHEELIE</button>
+            <button id="touch-gas" class="touch-btn touch-pedal touch-gas" type="button" data-control="gas" aria-label="Accelerator">GAS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast Notification Banner -->
+      <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./js/game.js"></script>
+  </body>
+</html>

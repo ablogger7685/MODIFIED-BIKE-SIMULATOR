@@ -1,0 +1,16 @@
+{
+  "environments": [
+    {
+      "id": "highway",
+      "landmarkProps": ["dhaba_sign", "overhead_gantry", "milestone_yellow", "wind_turbine"]
+    },
+    {
+      "id": "city",
+      "landmarkProps": ["chai_tapri", "heritage_shophouse", "street_lamp", "speed_breaker"]
+    },
+    {
+      "id": "village",
+      "landmarkProps": ["banyan_tree", "brick_hut", "palm_tree", "haystack"]
+    }
+  ]
+}
